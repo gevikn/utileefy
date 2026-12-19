@@ -1,0 +1,12 @@
+# Files that run inside the Linux container must keep LF line endings even when
+# git on Windows checks out with CRLF (a CRLF shebang breaks the entrypoint).
+*.sh          text eol=lf
+Dockerfile    text eol=lf
+compose.yaml  text eol=lf
+
+# The extensionless launchers in scripts/ are bash too, but no glob catches
+# them, so they are pinned by name. Adding a tool means adding a line here.
+scripts/utileefy       text eol=lf
+
+# The Windows front ends keep CRLF.
+*.bat text eol=crlf

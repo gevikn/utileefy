@@ -1,0 +1,112 @@
+{% extends "utileefy/base.html" %}
+{% block title %}{{ run.display_title }} · History · utileefy{% endblock %}
+{% block description %}One run: what it produced, what it started from, and the settings it used.{% endblock %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">All tools</a>
+  <span aria-hidden="true">/</span>
+  <a href="/history">History</a>
+</nav>
+
+<div class="tool-layout">
+  <div class="tool-main">
+    <header class="tool-head">
+      <h1 class="display display-tool">{{ run.display_title }}</h1>
+      <p class="lede">
+        {% if run.state == "failed" %}Failed after{% else %}Ran in{% endif %}
+        {{ run.elapsed }}s on <time data-epoch="{{ run.started }}">{{ run.started }}</time>{% if run.user %}, for {{ run.user }}{% endif %}.
+      </p>
+      {% if run.error %}<p class="note note-ext">{{ run.error }}</p>{% endif %}
+    </header>
+
+    {% if run.log %}
+      <details class="run-log-wrap">
+        <summary>Last {{ run.log|length }} lines of its log</summary>
+        <pre class="run-log">{% for line in run.log %}{{ line.text }}
+{% endfor %}</pre>
+      </details>
+    {% endif %}
+
+    <h2 class="section-title run-section">Produced</h2>
+    {% if run.output_files %}
+      <ul class="run-files">
+        {% for f in run.output_files %}
+          <li>
+            <a class="run-file-name" href="/api/jobs/{{ run.job }}/files/{{ f.name }}">{{ f.name }}</a>
+            <span class="run-file-size">{{ f.size|filesizeformat }}</span>
+            <a class="run-file-peek" href="/api/jobs/{{ run.job }}/files/{{ f.name }}?inline=1">view</a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if run.output_count > 1 %}
+        <p class="run-all"><a href="/api/jobs/{{ run.job }}/zip">Download all {{ run.output_count }} as a zip</a></p>
+      {% endif %}
+      {% if run.results_until %}<p class="side-note">Results available until {{ run.results_until|date:"D j M, H:i" }}.</p>{% endif %}
+    {% elif run.state == "done" %}
+      <p class="run-gone">Results are deleted {{ result_days }} days after the run.</p>
+    {% else %}
+      <p class="run-gone">Nothing — the run did not get that far.</p>
+    {% endif %}
+
+    <h2 class="section-title run-section">Started from</h2>
+    {% if run.input_files %}
+      <ul class="run-files">
+        {% for f in run.input_files %}
+          <li>
+            <a class="run-file-name" href="/api/jobs/{{ run.job }}/files/{{ f.name }}?area=in">{{ f.name }}</a>
+            <span class="run-file-size">{{ f.size|filesizeformat }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if run.inputs_until %}<p class="side-note">Uploads available until {{ run.inputs_until|date:"D j M, H:i" }}.</p>{% endif %}
+    {% elif run.inputs %}
+      <ul class="run-files">
+        {% for name in run.inputs %}
+          <li><span class="run-file-name run-gone">{{ name }}</span><span class="run-file-size">deleted</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="run-gone">Nothing was uploaded.</p>
+    {% endif %}
+  </div>
+
+  <aside class="tool-side">
+    <h2 class="side-title">This run</h2>
+    <dl class="run-facts">
+      <dt>State</dt><dd><span class="run-state {{ run.state }}">{{ run.state }}</span></dd>
+      <dt>Took</dt><dd>{{ run.elapsed }}s</dd>
+      {% if run.user %}<dt>Signed in</dt><dd class="run-wrap">{{ run.user }}</dd>{% endif %}
+      <dt>Run</dt><dd title="{{ run.job }}">{{ run.short_job }}</dd>
+      {% if run.params %}
+        {% for name, value in run.params.items %}
+          <dt>{{ name }}</dt><dd>{{ value|default_if_none:"—" }}</dd>
+        {% endfor %}
+      {% endif %}
+    </dl>
+    {% if not run.params %}<p class="side-note">Ran with the tool's defaults.</p>{% endif %}
+
+    <div class="side-actions">
+      {% if may_rerun %}
+        <button type="button" class="btn-primary run-again"
+                data-url="/tools/{{ run.rerun_slug }}"
+                data-job="{{ run.job }}"
+                data-files="{{ run.input_files_json }}"
+                data-params="{{ run.params_json }}">Run again</button>
+        <p class="side-note">Opens {{ run.display_title }} with these files and
+          settings, ready to change before you run it.</p>
+      {% elif may_open %}
+        <p class="side-note">These files were deleted {{ upload_hours }} hours
+          after they were uploaded, so it cannot be repeated from here.
+          <a href="/tools/{{ run.rerun_slug }}">Open {{ run.display_title }}</a>
+          and add them again — the settings above are what it used.</p>
+      {% endif %}
+      <p class="side-note">
+        <button type="button" class="run-delete" data-job="{{ run.job }}" data-after="/history">Delete this run</button>
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/utileefy/history.js?v={{ asset_v }}"></script>{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+{% if disk_low %}<p class="errornote">{{ disk_low }}</p>{% endif %}
+<div class="module usage-summary">
+  <h2>{{ period_label }}: per person</h2>
+  <table>
+    <thead><tr><th>Person</th><th>Runs</th><th>Refused</th><th>CPU seconds</th><th>Peak MB</th><th>Disk</th></tr></thead>
+    <tbody>{% for r in per_person %}
+      <tr><td>{% if r.url %}<a href="{{ r.url }}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td>
+      <td>{{ r.runs }}</td><td>{{ r.refused }}</td><td>{{ r.cpu_shown }}</td><td>{{ r.peak_shown }}</td><td>{{ r.disk_shown }}</td></tr>
+    {% empty %}<tr><td colspan="6">No runs.</td></tr>{% endfor %}</tbody>
+  </table>
+  <h2>{{ period_label }}: per tool</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Runs</th><th>Refused</th><th>CPU seconds</th><th>Peak MB</th><th>Disk</th></tr></thead>
+    <tbody>{% for r in per_tool %}
+      <tr><td>{{ r.name }}</td><td>{{ r.runs }}</td><td>{{ r.refused }}</td><td>{{ r.cpu_shown }}</td><td>{{ r.peak_shown }}</td><td>{{ r.disk_shown }}</td></tr>
+    {% empty %}<tr><td colspan="6">No runs.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<h2>Every run</h2>
+{{ block.super }}
+{% endblock %}

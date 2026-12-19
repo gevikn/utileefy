@@ -1,0 +1,14 @@
+# Give the container every NVIDIA GPU, so transcription runs on it.
+# Needs the NVIDIA Container Toolkit (or Docker Desktop with WSL 2 on Windows).
+#
+#   docker compose -f compose.yaml -f compose.gpu.yaml up -d
+
+services:
+  utileefy:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

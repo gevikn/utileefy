@@ -1,0 +1,65 @@
+# utileefy as an always-on service. See SELF-HOSTING.md.
+#
+#   docker compose pull && docker compose up -d   # the published image
+#   docker compose up -d --build                  # ...or build it from this folder
+#   docker compose logs -f                        # watch it
+#   docker compose down                           # stop and remove
+#
+# Add an NVIDIA GPU, or seed the models from a cache you already have, by
+# naming the extra files:
+#
+#   docker compose -f compose.yaml -f compose.gpu.yaml up -d
+#   docker compose -f compose.yaml -f compose.gpu.yaml -f compose.host-models.yaml up -d
+#
+# Settings come from the environment or from a .env file next to this one
+# (start from .env.example).
+
+name: utileefy
+
+services:
+  utileefy:
+    image: ${UTILEEFY_IMAGE:-ghcr.io/gevikn/utileefy:latest}
+    build: .
+    container_name: utileefy
+    restart: unless-stopped
+    # One service, nothing to talk to: the default bridge is enough, and not
+    # creating a project network avoids "all predefined address pools have been
+    # fully subnetted" on machines with many compose projects.
+    network_mode: bridge
+    ports:
+      # Loopback by default. Put a reverse proxy or tunnel on this machine in
+      # front of it rather than opening it to the network (SELF-HOSTING.md).
+      - "${UTILEEFY_BIND:-127.0.0.1}:${UTILEEFY_PORT:-8765}:8765"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      # Google sign-in. Leave the client id blank and the UI stays ungated.
+      # UTILEEFY_SECRET_KEY must be set and stable, or every restart signs
+      # everyone out (the session lives in a cookie signed with it).
+      - UTILEEFY_SECRET_KEY=${UTILEEFY_SECRET_KEY:-}
+      - UTILEEFY_GOOGLE_CLIENT_ID=${UTILEEFY_GOOGLE_CLIENT_ID:-}
+      - UTILEEFY_GOOGLE_CLIENT_SECRET=${UTILEEFY_GOOGLE_CLIENT_SECRET:-}
+      - UTILEEFY_ADMIN_EMAIL=${UTILEEFY_ADMIN_EMAIL:-}
+      # Served under its own name, behind a proxy or tunnel.
+      - UTILEEFY_SITE_URL=${UTILEEFY_SITE_URL:-}
+      - UTILEEFY_ALLOWED_HOSTS=${UTILEEFY_ALLOWED_HOSTS:-}
+      - UTILEEFY_TRUST_PROXY=${UTILEEFY_TRUST_PROXY:-}
+      - UTILEEFY_TIME_ZONE=${UTILEEFY_TIME_ZONE:-}
+      # Invitation emails; blank host prints them to the log instead.
+      - UTILEEFY_EMAIL_HOST=${UTILEEFY_EMAIL_HOST:-}
+      - UTILEEFY_EMAIL_PORT=${UTILEEFY_EMAIL_PORT:-}
+      - UTILEEFY_EMAIL_USER=${UTILEEFY_EMAIL_USER:-}
+      - UTILEEFY_EMAIL_PASSWORD=${UTILEEFY_EMAIL_PASSWORD:-}
+      - UTILEEFY_EMAIL_FROM=${UTILEEFY_EMAIL_FROM:-}
+      - UTILEEFY_DATA_DIR=/data/utileefy-data
+    volumes:
+      - jobs:/data/jobs
+      - data:/data/utileefy-data
+      # Whisper + diarization models live in their own volume (fast local
+      # reads). They download on first use, or compose.host-models.yaml seeds
+      # them from a cache you already have.
+      - models:/models
+
+volumes:
+  jobs:
+  data:
+  models:

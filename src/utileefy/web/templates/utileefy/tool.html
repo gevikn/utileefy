@@ -1,0 +1,64 @@
+{% extends "utileefy/base.html" %}
+
+{% block title %}{{ tool.title }} · utileefy{% endblock %}
+{% block description %}{{ tool.intro }}{% endblock %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">All tools</a>
+  <span aria-hidden="true">/</span>
+  <a href="/#{{ tool.shelf }}">{{ shelf_label }}</a>
+</nav>
+
+<div class="tool-layout">
+  <div class="tool-main">
+    <header class="tool-head">
+      <h1 class="display display-tool">{{ tool.title }}</h1>
+      <p class="lede">{{ tool.intro }}</p>
+      {% if tool.badge == "gpu" %}<p class="note">Runs on this machine's GPU when it has one. A one-hour recording takes a few minutes.</p>{% endif %}
+      {% if tool.badge == "openai" %}<p class="note note-ext">This tool sends the image to OpenAI, and only works when the server has an OpenAI key.</p>{% endif %}
+    </header>
+
+    <label class="drop" id="drop" for="files">
+      <input id="files" type="file" multiple hidden>
+      <span class="drop-title">Drop {{ tool.accepts }} here</span>
+      <span class="drop-sub">or <span class="drop-link">choose files</span>{% if tool.operation.batch == "all" %}, then drag them into order{% endif %}</span>
+    </label>
+
+    <ul class="files" id="file-list" aria-label="Files"></ul>
+    <p class="files-note" id="files-note" hidden></p>
+
+    <form class="options" id="options" hidden>
+      <div class="fields" id="fields"></div>
+      <details class="more" id="more" hidden>
+        <summary>More options</summary>
+        <div class="fields" id="fields-more"></div>
+      </details>
+      <p class="estimate" id="estimate" role="status" hidden></p>
+      <div class="run-row">
+        <button type="submit" class="btn-primary" id="run">{{ tool.title }}</button>
+        <span class="run-status" id="run-status" role="status"></span>
+      </div>
+    </form>
+
+    <div class="live" id="live" hidden aria-live="polite">
+      <ol class="live-log" id="live-log"></ol>
+      <p class="live-progress" id="live-progress"></p>
+    </div>
+
+    <section class="results" id="results" aria-label="Results"></section>
+  </div>
+
+  <aside class="tool-side">
+    <h2 class="side-title">Other {{ shelf_noun }} tools</h2>
+    <ul class="side-list">
+      {% for t in siblings %}
+      <li><a href="{{ t.url }}"><span class="tool-name">{{ t.title }}</span><span class="tool-blurb">{{ t.blurb }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <p class="side-note"><a href="/#where-files-go">Where your files go</a>: they stay on this machine. Dropped files are deleted after 24 hours, results after 7 days.</p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="/static/utileefy/tool.js?v={{ asset_v }}"></script>{% endblock %}

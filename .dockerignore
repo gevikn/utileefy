@@ -1,0 +1,11 @@
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.samples
+utileefy-out
+dist
+build
+.env
+.env.*
+tescripts

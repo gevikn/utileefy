@@ -1,0 +1,230 @@
+{
+  "metadata": {
+    "tool": "transcriber",
+    "version": "1.4.0",
+    "created_at": "2026-09-27T00:44:41+00:00",
+    "source": {
+      "path": "samples/meeting.mp3",
+      "filename": "meeting.mp3",
+      "size_bytes": 846828,
+      "container": "mp3",
+      "duration_seconds": 52.854014,
+      "bit_rate": 128176.0,
+      "audio_stream": {
+        "codec": "mp3",
+        "sample_rate": 44100.0,
+        "channels": 1,
+        "channel_layout": "mono",
+        "bit_rate": 128000.0
+      },
+      "container_tags": {
+        "encoder": "Lavf62.3.100"
+      }
+    },
+    "audio": {
+      "duration_seconds": 52.854,
+      "duration_hms": "00:00:52.854",
+      "sample_rate": 16000,
+      "channels": 1
+    },
+    "transcription": {
+      "engine": "faster-whisper",
+      "model": "large-v3",
+      "device": "cuda",
+      "compute_type": "float16",
+      "task": "transcribe",
+      "language": "en",
+      "language_probability": 0.9995,
+      "vad_filter": true,
+      "batched": false,
+      "beam_size": 5,
+      "condition_on_previous_text": false,
+      "elapsed_seconds": 4.27
+    },
+    "diarization": {
+      "enabled": true,
+      "segmentation_model": "pyannote-segmentation-3.0",
+      "embedding_model": "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+      "provider": "cpu",
+      "threads": 8,
+      "window_shift_ratio": 0.25,
+      "clustering": {
+        "mode": "auto",
+        "threshold": 0.7
+      },
+      "min_duration_on": 0.3,
+      "min_duration_off": 0.5,
+      "num_speakers": 2,
+      "consolidation": {
+        "applied": false,
+        "raw_speakers": 2,
+        "kept": 2,
+        "dropped": 0
+      },
+      "speaker_names": null,
+      "turn_count": 8,
+      "elapsed_seconds": 1.47
+    },
+    "stats": {
+      "granularity": "segments",
+      "segment_count": 10,
+      "word_count": 120,
+      "speaker_count": 2,
+      "speech_seconds": 44.47,
+      "processing_seconds": 12.45,
+      "parallel_stages": true,
+      "realtime_factor": 4.25
+    }
+  },
+  "speakers": [
+    {
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "speaking_seconds": 20.8,
+      "speaking_share": 0.4677,
+      "segment_count": 5,
+      "word_count": 58
+    },
+    {
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "speaking_seconds": 23.67,
+      "speaking_share": 0.5323,
+      "segment_count": 5,
+      "word_count": 62
+    }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "start": 0.0,
+      "end": 3.52,
+      "duration": 3.52,
+      "start_hms": "00:00:00.000",
+      "end_hms": "00:00:03.520",
+      "text": "Good morning, everyone. Thanks for joining the Quarterly Architecture Review.",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 1,
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "start": 4.0,
+      "end": 5.78,
+      "duration": 1.78,
+      "start_hms": "00:00:04.000",
+      "end_hms": "00:00:05.780",
+      "text": "Let's start with the migration status.",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 2,
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "start": 7.44,
+      "end": 12.14,
+      "duration": 4.7,
+      "start_hms": "00:00:07.440",
+      "end_hms": "00:00:12.140",
+      "text": "Thanks. We finished moving the ingestion pipeline to the new cluster last Thursday.",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 3,
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "start": 12.82,
+      "end": 14.68,
+      "duration": 1.86,
+      "start_hms": "00:00:12.820",
+      "end_hms": "00:00:14.680",
+      "text": "Throughput is up about 40%.",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 4,
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "start": 14.68,
+      "end": 21.5,
+      "duration": 6.82,
+      "start_hms": "00:00:14.680",
+      "end_hms": "00:00:21.500",
+      "text": "That's a big jump. Did the latency numbers hold up under peak load?",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 5,
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "start": 22.16,
+      "end": 27.9,
+      "duration": 5.74,
+      "start_hms": "00:00:22.160",
+      "end_hms": "00:00:27.900",
+      "text": "They did. P99 settled around 210 milliseconds, which is well inside our budget.",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 6,
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "start": 29.13,
+      "end": 32.91,
+      "duration": 3.78,
+      "start_hms": "00:00:29.130",
+      "end_hms": "00:00:32.910",
+      "text": "Good. What's still outstanding before we can decommission the old stack?",
+      "avg_logprob": -0.0883,
+      "no_speech_prob": 0.0096
+    },
+    {
+      "id": 7,
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "start": 32.91,
+      "end": 40.06,
+      "duration": 7.15,
+      "start_hms": "00:00:32.910",
+      "end_hms": "00:00:40.060",
+      "text": "Two things. The reporting jobs still read from the legacy tables, and we need to rotate the service credentials.",
+      "avg_logprob": -0.128,
+      "no_speech_prob": 0.044
+    },
+    {
+      "id": 8,
+      "speaker": "Speaker 1",
+      "speaker_id": 0,
+      "start": 41.16,
+      "end": 46.06,
+      "duration": 4.9,
+      "start_hms": "00:00:41.160",
+      "end_hms": "00:00:46.060",
+      "text": "Let's target the end of next sprint for both. I'll flag it to the platform team this afternoon.",
+      "avg_logprob": -0.128,
+      "no_speech_prob": 0.044
+    },
+    {
+      "id": 9,
+      "speaker": "Speaker 2",
+      "speaker_id": 1,
+      "start": 47.98,
+      "end": 52.2,
+      "duration": 4.22,
+      "start_hms": "00:00:47.980",
+      "end_hms": "00:00:52.200",
+      "text": "Sounds good. I'll write up the runbook and share it before Friday.",
+      "avg_logprob": -0.128,
+      "no_speech_prob": 0.044
+    }
+  ],
+  "text": "Speaker 1: Good morning, everyone. Thanks for joining the Quarterly Architecture Review.\nSpeaker 1: Let's start with the migration status.\nSpeaker 2: Thanks. We finished moving the ingestion pipeline to the new cluster last Thursday.\nSpeaker 2: Throughput is up about 40%.\nSpeaker 1: That's a big jump. Did the latency numbers hold up under peak load?\nSpeaker 2: They did. P99 settled around 210 milliseconds, which is well inside our budget.\nSpeaker 1: Good. What's still outstanding before we can decommission the old stack?\nSpeaker 2: Two things. The reporting jobs still read from the legacy tables, and we need to rotate the service credentials.\nSpeaker 1: Let's target the end of next sprint for both. I'll flag it to the platform team this afternoon.\nSpeaker 2: Sounds good. I'll write up the runbook and share it before Friday."
+}

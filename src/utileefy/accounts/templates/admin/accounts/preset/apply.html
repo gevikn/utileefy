@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Home</a>
+&rsaquo; <a href="{% url 'admin:accounts_preset_changelist' %}">Presets</a>
+&rsaquo; <a href="{% url 'admin:accounts_preset_change' preset.pk %}">{{ preset.name }}</a>
+&rsaquo; Apply to everyone
+</div>
+{% endblock %}
+
+{% block content %}<div id="content-main">
+{% if rows %}
+<p>This overwrites the tools, limits and space of everyone who started from <strong>{{ preset.name }}</strong>
+with the preset's, as it is now. {{ changing }} of {{ rows|length }} would change:</p>
+<table>
+  <thead><tr><th>Person</th><th>Tools</th><th>Limits</th><th>Space</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><a href="{{ r.url }}">{{ r.email }}</a></td>
+    {% if r.same %}<td colspan="3">already the same</td>{% else %}
+    <td>{{ r.tools|default:"unchanged" }}</td><td>{{ r.limits|default:"unchanged" }}</td><td>{{ r.space|default:"unchanged" }}</td>{% endif %}</tr>
+  {% endfor %}</tbody>
+</table>
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="post" value="yes">
+  <div class="submit-row">
+    <input type="submit" value="Yes, apply {{ preset.name }} to them">
+    <a href="{% url 'admin:accounts_preset_change' preset.pk %}" class="button cancel-link">No, go back</a>
+  </div>
+</form>
+{% else %}
+<p>Nobody started from <strong>{{ preset.name }}</strong>, so there is no one to apply it to.</p>
+<p><a href="{% url 'admin:accounts_preset_change' preset.pk %}">Back to {{ preset.name }}</a></p>
+{% endif %}
+</div>
+{% endblock %}

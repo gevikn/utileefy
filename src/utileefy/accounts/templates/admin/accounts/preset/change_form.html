@@ -1,0 +1,6 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:accounts_preset_apply' original.pk %}">Apply to everyone on this preset</a></li>
+  {{ block.super }}
+{% endblock %}

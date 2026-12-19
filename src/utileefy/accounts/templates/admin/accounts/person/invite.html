@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">
+<style>
+  .invite ul { margin: 0; padding: 0; }
+  .invite ul li { list-style: none; }
+  .invite table th, .invite table td { padding: 4px 10px; vertical-align: top; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Home</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url 'admin:accounts_person_changelist' %}">People</a>
+&rsaquo; Invite someone
+</div>
+{% endblock %}
+
+{% block content %}<div id="content-main" class="invite">
+<form method="post" novalidate>{% csrf_token %}
+{% if form.errors or limits.total_error_count %}<p class="errornote">Please correct the errors below.</p>{{ form.non_field_errors }}{{ limits.non_form_errors }}{% endif %}
+
+<fieldset class="module aligned">
+  <h2>Who</h2>
+  {% for field in form %}{% if field.name == "email" or field.name == "first_name" or field.name == "last_name" %}
+  <div class="form-row">{{ field.errors }}<div class="flex-container">{{ field.label_tag }} {{ field }}</div>{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}</div>
+  {% endif %}{% endfor %}
+</fieldset>
+
+<fieldset class="module aligned">
+  <h2>A preset</h2>
+  <div class="form-row">{{ form.preset.errors }}<div class="flex-container">{{ form.preset.label_tag }} {{ form.preset }}</div><div class="help">{{ form.preset.help_text }}</div></div>
+  <table>
+    <thead><tr><th>Preset</th><th>Tools</th><th>Limits</th><th>Space</th></tr></thead>
+    <tbody>{% for p in presets %}<tr><td><a href="{{ p.url }}">{{ p.name }}</a></td><td>{{ p.tools }}</td><td>{{ p.limits }}</td><td>{{ p.space_gb }} GB</td></tr>{% endfor %}</tbody>
+  </table>
+</fieldset>
+
+<fieldset class="module aligned" id="hand-picked">
+  <h2>Or tools and limits picked by hand</h2>
+  <div class="form-row">{{ form.tools.errors }}<div class="flex-container">{{ form.tools.label_tag }} {{ form.tools }}</div><div class="help">{{ form.tools.help_text }}</div></div>
+  {{ limits.management_form }}
+  <table>
+    <thead><tr><th>Limit on</th><th>Per 3 hours</th><th>Per week</th></tr></thead>
+    <tbody>{% for row in limits %}<tr><td>{{ row.tool.errors }}{{ row.tool }}</td><td>{{ row.per_3h.errors }}{{ row.per_3h }}</td><td>{{ row.per_week.errors }}{{ row.per_week }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <div class="help">Blank means no limit. Only tools that run on the box can be limited.</div>
+</fieldset>
+
+<fieldset class="module aligned">
+  <h2>Space</h2>
+  <div class="form-row">{{ form.space_gb.errors }}<div class="flex-container">{{ form.space_gb.label_tag }} {{ form.space_gb }}</div><div class="help">{{ form.space_gb.help_text }}</div></div>
+</fieldset>
+
+{% if not mail_configured %}<p class="help">Email isn't set up here: after inviting, their page shows the message to send them yourself.</p>{% endif %}
+<div class="submit-row"><input type="submit" class="default" value="Invite"></div>
+</form>
+<script>
+  // A preset fills in tools and limits, so the hand-picked ones step back while one is chosen.
+  (function () {
+    var select = document.getElementById("id_preset"), box = document.getElementById("hand-picked");
+    function sync() { box.style.opacity = select.value ? "0.4" : "1"; }
+    select.addEventListener("change", sync); sync();
+  })();
+</script>
+</div>
+{% endblock %}

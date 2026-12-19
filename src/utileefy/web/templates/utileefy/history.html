@@ -1,0 +1,64 @@
+{% extends "utileefy/base.html" %}
+{% block title %}History · utileefy{% endblock %}
+{% block description %}What has run on this utileefy, and what it produced.{% endblock %}
+
+{% block content %}
+<h1 class="display display-tool">History</h1>
+<p class="lede">
+  {% if show_owner %}Every run on this machine{% else %}Your runs{% endif %}, newest first. Uploads are deleted after
+  {{ upload_hours }} hours and results after {{ result_days }} days; the record of the run stays, so an expired run
+  still says what it was.
+</p>
+
+{% if runs %}
+<table class="runs">
+  <thead>
+    <tr>
+      <th scope="col">When</th>
+      <th scope="col">Tool</th>
+      <th scope="col">Run</th>
+      {% if show_owner %}<th scope="col">Who</th>{% endif %}
+      <th scope="col">State</th>
+      <th scope="col" class="num">Took</th>
+      <th scope="col">Produced</th>
+      <th scope="col"><span class="visually-hidden">Actions</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for run in runs %}
+    <tr data-job="{{ run.job }}" data-tool="{{ run.display_title }}">
+      <td class="run-when">
+        <a class="run-open" href="/history/{{ run.job }}">
+          <time data-epoch="{{ run.started }}">{{ run.started }}</time>
+        </a>
+      </td>
+      <td class="run-tool">{{ run.display_title }}{% if run.own_key %} <span class="run-key">{% if show_owner %}their key{% else %}your key{% endif %}</span>{% endif %}</td>
+      <td class="run-id" title="{{ run.job }}">{{ run.job|slice:":8" }}</td>
+      {% if show_owner %}<td class="run-who">{{ run.owner|default:run.user|default:"—" }}</td>{% endif %}
+      <td>
+        <span class="run-state {{ run.state }}">{{ run.state }}</span>
+        {% if run.error %}<div class="run-expired">{{ run.error }}</div>{% endif %}
+      </td>
+      <td class="num">{{ run.elapsed }}s</td>
+      <td>
+        {% if run.has_files %}
+          {{ run.output_count }} file{{ run.output_count|pluralize }}, {{ run.bytes|filesizeformat }}
+          {% if run.results_until %}<div class="run-expired">available until {{ run.results_until|date:"D j M, H:i" }}</div>{% endif %}
+        {% elif run.state == "done" %}
+          <span class="run-expired">files expired</span>
+        {% else %}
+          <span class="run-expired">—</span>
+        {% endif %}
+        {% if run.inputs_until %}<div class="run-expired">upload available until {{ run.inputs_until|date:"D j M, H:i" }}</div>{% endif %}
+      </td>
+      <td><button type="button" class="run-delete" data-job="{{ run.job }}">Delete</button></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Nothing has run here yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="/static/utileefy/history.js?v={{ asset_v }}"></script>{% endblock %}

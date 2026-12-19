@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}utileefy{% endblock %}</title>
+  <meta name="description" content="{% block description %}Small tools for images, PDFs, recordings and Markdown.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/utileefy/shelf.css?v={{ asset_v }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1A1A'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23fff'%3Eu%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap site-head-inner">
+      <a class="wordmark" href="/">utileefy</a>
+      <nav class="site-nav" aria-label="Tool groups">
+        <a href="/#images">Images</a>
+        <a href="/#pdf">PDFs</a>
+        <a href="/#media">Audio &amp; video</a>
+        <a href="/#markdown">Markdown</a>
+      </nav>
+      <a class="site-privacy" href="/#where-files-go">Where your files go</a>
+      {% if user.is_authenticated and user.email %}
+        <details class="user-menu">
+          <summary title="{{ user.email }}">{{ user.get_full_name|default:user.email }}</summary>
+          <div class="user-menu-items">
+            <span class="user-menu-who">{{ user.email }}</span>
+            <a href="/history">History</a>
+            <a href="/settings">Settings</a>
+            {% if user.is_superuser %}<a href="/admin/">Admin</a>{% endif %}
+            <a href="/about">About</a>
+            <form method="post" action="/auth/logout" class="user-menu-signout">{% csrf_token %}<button type="submit">Sign out</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="site-privacy" href="/history">History</a>
+        <a class="site-privacy" href="/about">About</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot-inner">
+      <span>utileefy runs on the computer that hosts it. Dropped files are deleted after 24 hours, results after 7 days.</span>
+      <span>Also a command line: <code>utileefy ops</code></span>
+    </div>
+  </footer>
+
+  {{ page_data|json_script:"page-data" }}
+  <script src="/static/utileefy/common.js?v={{ asset_v }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

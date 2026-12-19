@@ -1,0 +1,11 @@
+# Seed the models volume, once, from a transcriber cache already on this
+# machine, so several GB aren't downloaded again. UTILEEFY_MODELS is that
+# cache: %LOCALAPPDATA%\transcriber\models on Windows,
+# ~/.cache/transcriber/models elsewhere.
+#
+#   docker compose -f compose.yaml -f compose.host-models.yaml up -d
+
+services:
+  utileefy:
+    volumes:
+      - ${UTILEEFY_MODELS:?set UTILEEFY_MODELS to your transcriber model cache}:/host-models:ro

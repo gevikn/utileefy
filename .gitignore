@@ -1,0 +1,10 @@
+.samples/
+utileefy-out/
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# secrets: OPENAI_API_KEY, sign-in credentials (see README)
+.env
+.env.*
+!.env.example

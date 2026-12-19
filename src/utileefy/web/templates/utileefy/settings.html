@@ -1,0 +1,67 @@
+{% extends "utileefy/base.html" %}
+{% block title %}Settings · utileefy{% endblock %}
+{% block description %}Your OpenAI key for utileefy.{% endblock %}
+
+{% block content %}
+<h1 class="display display-tool">Settings</h1>
+
+<h2 class="section-title run-section">Your OpenAI key</h2>
+<p class="lede">
+  {% if last4 %}OpenAI key: set, ends in {{ last4 }}{% else %}OpenAI key: not set{% endif %}
+</p>
+{% if saved %}<p class="note">Saved. Your OpenAI tools will use this key on this browser.</p>{% endif %}
+{% if removed %}<p class="note">Removed. Nothing here will use an OpenAI key of yours until you add one.</p>{% endif %}
+{% if last4 and not usable_here %}
+  <p class="note note-ext">This browser can't use your saved key. Enter it again below to use it here.</p>
+{% endif %}
+{% if error %}<p class="note note-ext" role="alert">{{ error }}</p>{% endif %}
+{% if admin %}
+  <p>As the admin, your runs use the server's key; a key saved here is not used.</p>
+{% endif %}
+
+<form method="post" action="/settings" class="fields" autocomplete="off">
+  {% csrf_token %}
+  <label class="field field-wide">
+    <strong>{% if last4 %}Replace your key{% else %}Add your key{% endif %}</strong>
+    <input type="password" name="key" autocomplete="off" spellcheck="false" placeholder="sk-…" required>
+    <small>The tools that use OpenAI (translating images, OpenAI transcription, AI on frames and walkthroughs) run on this key and bill your OpenAI account.</small>
+  </label>
+  <div class="field field-wide">
+    <button type="submit" class="btn-primary" name="action" value="save">Save key</button>
+  </div>
+</form>
+{% if last4 %}
+<form method="post" action="/settings">
+  {% csrf_token %}
+  <button type="submit" class="btn-quiet key-remove" name="action" value="remove">Remove key</button>
+</form>
+{% endif %}
+
+<h2 class="section-title run-section">How your key is kept</h2>
+<p>
+  When you save your key, it is locked with a secret that only this browser holds, in a cookie. The server
+  stores just the locked copy, so the database, a backup or the admin pages reveal nothing. Once saved,
+  the key is never shown again: you see only its last four characters.
+</p>
+<p>
+  Your key is usable only on this browser. On a new browser or device, or after you clear your cookies,
+  enter it again here.
+</p>
+<p>
+  When you start a run that needs it, the server unlocks it for that run only and keeps it in memory
+  while the run lasts. It is never written to logs, the history or the audit log.
+</p>
+
+<h2 class="section-title run-section">Use a key just for this</h2>
+<p>
+  Create a separate OpenAI key just for utileefy, in its own OpenAI project with a monthly spending cap.
+  Then the worst case is revoking that one key and losing at most the cap.
+</p>
+
+<h2 class="section-title run-section">What this does not protect against</h2>
+<p>
+  Someone who controls the server changing the code to capture your key during a run. Nothing can
+  prevent that while the server makes the OpenAI call for you, which is another reason to use a
+  separate key with a spending cap.
+</p>
+{% endblock %}

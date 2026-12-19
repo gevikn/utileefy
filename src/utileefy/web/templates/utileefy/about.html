@@ -1,0 +1,45 @@
+{% extends "utileefy/base.html" %}
+{% block title %}About · utileefy{% endblock %}
+{% block description %}What utileefy is, where your files go, and how long they stay.{% endblock %}
+
+{% block content %}
+<h1 class="display display-tool">About utileefy</h1>
+
+<p class="lede">
+  Small tools for {{ kinds|join:", " }} — conversions, extractions and
+  transcriptions — running on this machine.
+</p>
+
+<h2 class="section-title run-section">Where your files go</h2>
+<p>
+  Nowhere. Uploads are written to a folder on the computer hosting utileefy,
+  the tool reads them there, and its outputs are written beside them. Nothing is
+  sent anywhere else, and the UI listens on loopback only.
+</p>
+<p>
+  Each run gets its own folder: <code>in/</code> for what you uploaded,
+  <code>out/</code> for what came back, and a small record of the run itself.
+</p>
+
+<h2 class="section-title run-section">How long things stay</h2>
+<p>
+  Uploads are deleted <strong>{{ upload_hours }} hours</strong> after you
+  add them and results <strong>{{ result_days }} days</strong> after a run. The record stays, so <a href="/history">History</a> still shows
+  what ran and when, marked as expired once its files have gone. Deleting a run
+  from History removes everything about it immediately.
+</p>
+
+<h2 class="section-title run-section">Signing in</h2>
+<p>
+  Sign-in uses Google and is only enabled when the host has been configured for
+  it. The session lives in a signed cookie — there is no database and no account
+  here beyond the email address Google returns.
+</p>
+
+<h2 class="section-title run-section">Also a command line</h2>
+<p>
+  Everything on the shelf is available without the browser:
+  <code>utileefy ops</code> lists the operations, and each one runs from the
+  terminal against local paths.
+</p>
+{% endblock %}

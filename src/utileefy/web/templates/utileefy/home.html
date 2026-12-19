@@ -1,0 +1,61 @@
+{% extends "utileefy/base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="display">Small tools for the files <em>you already have.</em></h1>
+    <p class="lede">Convert photos, merge and split PDFs, transcribe meetings with speaker names, turn Markdown into a PDF. Free, no account, and it all runs on this machine.</p>
+  </div>
+  <div class="hero-find">
+    <label for="find" class="find-label">Find a tool</label>
+    <div class="find">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="find" type="search" placeholder="heic to jpg, merge pdf, transcribe…" autocomplete="off">
+    </div>
+    <label class="drop-hint" for="home-files">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>
+      <span>Or drop files anywhere and we'll show the tools that fit them</span>
+      <input id="home-files" type="file" multiple hidden>
+    </label>
+  </div>
+</section>
+
+<section id="dropped" class="dropped" hidden aria-live="polite">
+  <div class="dropped-head">
+    <h2 class="section-title">Tools for what you dropped</h2>
+    <button type="button" class="link" id="dropped-clear">Clear</button>
+  </div>
+  <div class="dropped-groups"></div>
+</section>
+
+<p id="no-match" class="no-match" hidden>No tool matches that. Try a file type (“png”, “pdf”, “mp4”) or what you want to do (“combine”, “shrink”).</p>
+
+<section class="shelf" aria-label="All tools">
+  {% for column in columns %}
+  <div class="shelf-col">
+    {% for group in column %}
+    <h2 id="{{ group.kind }}" class="shelf-title{% if not forloop.first %} shelf-title-later{% endif %}">{{ group.label }}</h2>
+    <ul class="tool-list">
+      {% for t in group.tools %}
+      <li data-slug="{{ t.slug }}">
+        <a class="tool-link" href="{{ t.url }}">
+          <span class="tool-name">{{ t.title }}{% if t.badge == "gpu" %} <span class="badge">uses the GPU</span>{% elif t.badge == "openai" %} <span class="badge badge-ext">sends to OpenAI</span>{% endif %}</span>
+          <span class="tool-blurb">{{ t.blurb }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <aside id="where-files-go" class="aside">
+    <h2 class="aside-title">Where your files go</h2>
+    <p>Everything runs on the computer hosting utileefy. Right now that is this machine, so nothing you drop goes over the internet.</p>
+    <p>Dropped files are deleted after 24 hours. Results are kept for 7 days so you can download them again, then deleted.</p>
+    <p>Transcription uses this machine's GPU when it has one. Only the tools marked OpenAI send a file to an outside service (OpenAI).</p>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="/static/utileefy/home.js?v={{ asset_v }}"></script>{% endblock %}

@@ -1,0 +1,58 @@
+[project]
+name = "utileefy"
+version = "0.1.0"
+description = "Image, PDF, Markdown and audio/video utilities: one CLI plus a local drag-and-drop web UI"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "Pillow>=10.0",
+    "pi-heif>=0.20",
+    "pikepdf>=8.0",
+    "python-docx>=1.1",
+    "markdown>=3.5",
+    "xhtml2pdf>=0.2.20",  # ResourceAccessPolicy
+    "requests>=2.31",
+    "pypdfium2>=4.30",
+    "pdfplumber>=0.11",
+]
+
+[project.optional-dependencies]
+web = ["Django>=5.0", "waitress>=3.0", "cryptography>=42", "psutil>=5.9", "tzlocal>=5.0"]
+ocr = ["pytesseract>=0.3.10"]
+svg = ["cairosvg>=2.7"]
+# media transcribe: local Whisper + speaker diarization (models download on first
+# run, ~3.2 GB, into %LOCALAPPDATA%\transcriber\models)
+transcribe = [
+    "faster-whisper>=1.2.0",
+    "sherpa-onnx>=1.13.0",
+    # Carries sherpa's native DLLs, onnxruntime.dll included. The wheel requires
+    # it, but uv doesn't see that from PyPI's metadata; without it sherpa falls
+    # back to Windows' own System32\onnxruntime.dll (1.17) and aborts.
+    "sherpa-onnx-core>=1.13.0",
+    "python-dotenv>=1.0.0",
+    "openai>=1.66.0",  # client.responses
+]
+# NVIDIA GPU acceleration for Whisper (CTranslate2); CPU works without it.
+cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
+
+[project.scripts]
+utileefy = "utileefy.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.8",
+    "reportlab>=4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/utileefy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "utileefy.web.settings"

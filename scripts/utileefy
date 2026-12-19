@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Extensionless launcher so the command can be typed without ".sh" from WSL and
+# Git Bash, where PATHEXT does not apply. Runs the .sh of the same name beside
+# it. Windows is unaffected: cmd and PowerShell skip an extensionless file and
+# still resolve the .bat. Every launcher is byte-identical - it dispatches on
+# its own name - so adding a tool means copying one of these, not editing it.
+d="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$d/$(basename "${BASH_SOURCE[0]}").sh" "$@"

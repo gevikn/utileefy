@@ -1,0 +1,17 @@
+{% extends "utileefy/base.html" %}
+{% block title %}Not invited · utileefy{% endblock %}
+{% block description %}This Google account hasn't been invited to utileefy.{% endblock %}
+
+{% block content %}
+<h1 class="display display-tool">You haven't been invited</h1>
+
+<p class="lede">
+  The Google account <strong>{{ email|default:"you signed in with" }}</strong>
+  hasn't been invited to utileefy, so it can't sign in here.
+</p>
+<p>
+  If you think it should be, ask the person who runs this site to invite that
+  address. If you meant to use another account:
+</p>
+<p><a href="/auth/login">Use a different Google account</a></p>
+{% endblock %}
