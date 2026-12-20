@@ -40,7 +40,7 @@ jobs:
           enable-cache: true
 
       # Every extra but cuda: the NVIDIA wheels are gigabytes and the runners have no GPU.
-      - run: uv sync --frozen --extra web --extra ocr --extra svg --extra transcribe
+      - run: uv sync --frozen --extra web --extra ocr --extra svg --extra transcribe --extra mcp
 
       - run: uv run pytest -q
 

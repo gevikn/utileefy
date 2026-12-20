@@ -94,6 +94,13 @@ class Operation:
     exclusive: bool = False
     # Kinds besides ``kind`` the operation takes as inputs (a video plus its transcript).
     also_accepts: tuple[str, ...] = ()
+    # Whether a run calls a paid API (OpenAI) on the user's key: True for every
+    # run, or a test on the run's coerced params for operations where only some
+    # options do (engine=openai, ai=describe).
+    paid: bool | Callable[[dict[str, Any]], bool] = False
+
+    def is_paid(self, params: dict[str, Any]) -> bool:
+        return bool(self.paid(params)) if callable(self.paid) else bool(self.paid)
 
     @property
     def accepted_kinds(self) -> tuple[str, ...]:
@@ -138,11 +145,13 @@ def operation(
     ui: bool = True,
     exclusive: bool = False,
     also_accepts: tuple[str, ...] = (),
+    paid: bool | Callable[[dict[str, Any]], bool] = False,
 ) -> Callable[[Callable[..., Result]], Callable[..., Result]]:
     """Decorator registering *func* as the ``kind name`` operation."""
 
     def register(func: Callable[..., Result]) -> Callable[..., Result]:
-        op = Operation(kind, name, summary, func, list(params or []), batch, min_inputs, ui, exclusive, also_accepts)
+        op = Operation(kind, name, summary, func, list(params or []), batch, min_inputs, ui, exclusive, also_accepts,
+                       paid)
         if op.key in REGISTRY:
             raise ValueError(f"Operation {op.key} registered twice")
         REGISTRY[op.key] = op

@@ -132,6 +132,7 @@ def image_to_pdf(srcs: list[Path], out_dir: Path, name="images.pdf", dpi=100) ->
         Param("quality", "choice", "high", "low/medium/high (gpt-image-*) or standard/hd (dall-e-2).",
               ["low", "medium", "high", "standard", "hd"], short="q"),
     ],
+    paid=True,
 )
 def image_translate(src: Path, out_dir: Path, prompt: str, model="gpt-image-1.5", quality="high") -> Result:
     from utileefy import runctx
@@ -392,6 +393,7 @@ def _need_transcription(engine: str, diarize: bool):
               ["local", "openai"]),
     ],
     exclusive=True,
+    paid=lambda p: p.get("engine") == "openai",
 )
 def media_transcribe(src: Path, out_dir: Path, speakers=0, max_speakers=0, speaker_names=None,
                      format="segments", model="large-v3", batched=False, language=None,
@@ -433,6 +435,7 @@ def media_transcribe(src: Path, out_dir: Path, speakers=0, max_speakers=0, speak
               ["still", "range"]),
         Param("model", "str", DEFAULT_VISION_MODEL, "OpenAI model that looks at the stills."),
     ],
+    paid=lambda p: (p.get("ai") or "off") != "off",
 )
 def media_frames(src: Path, out_dir: Path, ranges: str, cap=300, ai="off", question="", ask_per="still",
                  model=DEFAULT_VISION_MODEL, vision=None) -> Result:
@@ -524,6 +527,7 @@ def media_frames(src: Path, out_dir: Path, ranges: str, cap=300, ai="off", quest
     ],
     batch="all",
     also_accepts=(TRANSCRIPT,),
+    paid=True,
 )
 def media_walkthrough(inputs: list[Path], out_dir: Path, speakers=0, speaker_names=None, focus="", engine="local",
                       rounds=2, cap=150, model=DEFAULT_VISION_MODEL, vision=None) -> Result:
