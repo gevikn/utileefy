@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
@@ -14,7 +13,16 @@ from utileefy.image.formats import (
     _save_pdf,
 )
 
-_HAS_CAIROSVG = importlib.util.find_spec("cairosvg") is not None
+def _cairo_works() -> bool:
+    """cairosvg installed *and* the Cairo library it loads present (Windows often has neither)."""
+    try:
+        import cairosvg  # noqa: F401  (cairocffi loads the Cairo library on import)
+    except (ImportError, OSError):
+        return False
+    return True
+
+
+_HAS_CAIROSVG = _cairo_works()
 
 
 def _starts_with_pdf_header(path: Path) -> bool:
@@ -50,7 +58,7 @@ def test_convert_image_raster_to_pdf_returns_one_file(tmp_path: Path) -> None:
     assert _starts_with_pdf_header(dst)
 
 
-@pytest.mark.skipif(not _HAS_CAIROSVG, reason="cairosvg not installed")
+@pytest.mark.skipif(not _HAS_CAIROSVG, reason="cairosvg or the Cairo library not installed")
 def test_convert_image_svg_to_pdf_returns_vector_and_raster(tmp_path: Path) -> None:
     src = tmp_path / "logo.svg"
     src.write_text(

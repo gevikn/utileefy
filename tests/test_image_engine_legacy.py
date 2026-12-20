@@ -6,7 +6,6 @@ validation is tested against the new ``utileefy image ...`` CLI.
 
 from __future__ import annotations
 
-import importlib.util
 import io
 import warnings
 from pathlib import Path
@@ -19,9 +18,16 @@ from utileefy.cli import main
 from utileefy.image.detect import FormatMismatchWarning
 from utileefy.image.engine import build_icon_bundle, bulk_convert_dir, convert_image
 
-needs_cairosvg = pytest.mark.skipif(
-    not importlib.util.find_spec("cairosvg"), reason="cairosvg not installed"
-)
+def _cairo_works() -> bool:
+    """cairosvg installed *and* the Cairo library it loads present (Windows often has neither)."""
+    try:
+        import cairosvg  # noqa: F401  (cairocffi loads the Cairo library on import)
+    except (ImportError, OSError):
+        return False
+    return True
+
+
+needs_cairosvg = pytest.mark.skipif(not _cairo_works(), reason="cairosvg or the Cairo library not installed")
 
 SVG_CIRCLE = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
