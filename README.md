@@ -1,7 +1,8 @@
 # utileefy
 
 Everyday file chores (images, PDFs, Markdown, audio and video) from one
-command line, or from a drag-and-drop page in your browser. Everything runs on
+command line, from a drag-and-drop page in your browser, or from an AI
+assistant over MCP. Everything runs on
 your own machine: files never leave it, except for the two optional OpenAI
 features you have to switch on with a key.
 
@@ -42,6 +43,7 @@ uv sync --extra web --extra transcribe     # …or pick what you need
 | `svg` | SVG input (cairosvg) |
 | `transcribe` | `media transcribe` (faster-whisper + sherpa-onnx speaker diarization) |
 | `cuda` | NVIDIA libraries so Whisper runs on the GPU; the CPU works without them, just slower |
+| `mcp` | `utileefy mcp`, the operations as tools for AI assistants |
 
 Some features need a system tool as well:
 
@@ -190,6 +192,45 @@ is the local admin with every tool, no limits and the server key; requests throu
 tunnel or proxy are refused. The one limit it keeps is the 2 GB per file; there is
 no space allowance and no 15 GB disk floor.
 
+## AI assistants (MCP)
+
+`utileefy mcp` runs an [MCP](https://modelcontextprotocol.io) server over
+stdio, so an assistant such as Claude Desktop or Claude Code can use every
+operation as a tool on files on your machine. The tools are generated from the
+same list as the CLI: `image_convert`, `pdf_merge`, `media_transcribe` and so on,
+each with its options as a typed schema.
+
+```bash
+uv sync --extra mcp            # plus the extras for the tools you want, e.g. --extra transcribe
+claude mcp add utileefy -- uv --directory /path/to/utileefy run --extra mcp utileefy mcp
+```
+
+For Claude Desktop and other clients, the same command goes in their MCP
+settings:
+
+```json
+{
+  "mcpServers": {
+    "utileefy": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/utileefy", "run", "--extra", "mcp", "utileefy", "mcp"]
+    }
+  }
+}
+```
+
+- **Paths:** tools take absolute paths of files or folders. Results go to
+  `output_dir`, by default a `utileefy-out` folder next to the first input, and
+  each call returns the paths it wrote plus any data (sizes, page counts,
+  metadata) and notes.
+- **Nothing paid by default:** runs that call OpenAI cost money on your key, so
+  they are off unless you add `--allow-paid` to the command. Without it,
+  `image_translate` and `media_walkthrough` are not offered, the OpenAI
+  options of `media_transcribe` and `media_frames` are refused, and runs see no
+  key at all.
+- **Long runs** (transcription) send progress messages while they work.
+  Clients that don't show them simply wait.
+
 ## Always on, in Docker
 
 The web UI also ships as a Docker image (`ghcr.io/gevikn/utileefy`) with
@@ -232,6 +273,7 @@ src/utileefy/
   inspect.py    the one-line summary and details shown for every file (and `<kind> info`)
   progress.py   progress messages from inside an operation (the UI's live log)
   cli.py        argparse, generated from the registry
+  mcp_server.py the MCP server, its tools generated from the registry
   image/        convert, bundle, background removal, detection, to-pdf, translate
   pdf/          render (PDFium), split/merge (pikepdf), docx (pdfplumber, via layout.py),
                 layers/ (detect, analyze, OCR)
@@ -245,7 +287,8 @@ scripts/        the utileefy launchers
 ```
 
 Adding an operation means writing one function in `ops.py` with
-`@operation(...)`, and the CLI subcommand appears on its own. To put it on the
+`@operation(...)`, and the CLI subcommand and the MCP tool appear on their own
+(mark it `paid=` if it calls OpenAI). To put it on the
 web shelf, add a `Tool` to `tools.py`; a test fails while any operation shown
 in the UI has no tool.
 

@@ -34,6 +34,8 @@ transcribe = [
 ]
 # NVIDIA GPU acceleration for Whisper (CTranslate2); CPU works without it.
 cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
+# utileefy mcp: the operations as tools for AI assistants (MCP over stdio).
+mcp = ["mcp>=2.4,<3"]
 
 [project.scripts]
 utileefy = "utileefy.cli:main"

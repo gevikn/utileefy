@@ -92,6 +92,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1",
                        help="Interface to listen on (default: 127.0.0.1; the Docker image uses 0.0.0.0).")
     serve.add_argument("--no-browser", action="store_true", help="Don't open a browser tab.")
+    mcp = groups.add_parser("mcp", help="Run as an MCP server over stdio, for AI assistants.")
+    mcp.add_argument("--allow-paid", action="store_true",
+                     help="Allow runs that call OpenAI on OPENAI_API_KEY (they cost money).")
     return parser
 
 
@@ -103,7 +106,7 @@ def _list_ops() -> None:
         print()
 
 
-def _select_inputs(op: Operation, paths: list[Path], recursive: bool) -> tuple[list[Path], list[str]]:
+def select_inputs(op: Operation, paths: list[Path], recursive: bool) -> tuple[list[Path], list[str]]:
     """Inputs matching the op's kind, plus human-readable skip notes."""
     chosen: list[Path] = []
     notes: list[str] = []
@@ -135,7 +138,7 @@ def _print_data(data) -> None:
 
 def run_operation(args: argparse.Namespace) -> int:
     op: Operation = args.operation
-    inputs, notes = _select_inputs(op, args.inputs, args.recursive)
+    inputs, notes = select_inputs(op, args.inputs, args.recursive)
     missing = any(n.startswith("✗") for n in notes)
     params = {p.name: getattr(args, p.name) for p in op.params}
 
@@ -179,6 +182,16 @@ def _serve(port: int, open_browser: bool, host: str) -> int:
     return 0
 
 
+def _mcp(allow_paid: bool) -> int:
+    try:
+        from utileefy.mcp_server import serve
+    except ImportError as err:
+        print(f"The MCP server needs the mcp extra: uv sync --extra mcp  ({err})", file=sys.stderr)
+        return 1
+    serve(allow_paid=allow_paid)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         # Consoles get Unicode natively; pipes and files would otherwise use
@@ -191,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.kind == "serve":
         return _serve(args.port, not args.no_browser, args.host)
+    if args.kind == "mcp":
+        return _mcp(args.allow_paid)
     return run_operation(args)
 
 
