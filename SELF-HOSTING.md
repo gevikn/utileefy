@@ -178,7 +178,7 @@ docker compose up -d
 ```
 
 Pin a release instead of following `latest` with
-`UTILEEFY_IMAGE=ghcr.io/gevikn/utileefy:v0.1.0` in `.env`.
+`UTILEEFY_IMAGE=ghcr.io/gevikn/utileefy:v0.2.0` in `.env`.
 
 ## Sizing
 

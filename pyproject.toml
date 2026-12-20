@@ -1,6 +1,6 @@
 [project]
 name = "utileefy"
-version = "0.1.0"
+version = "0.2.0"
 description = "Image, PDF, Markdown and audio/video utilities: one CLI plus a local drag-and-drop web UI"
 license = "MIT"
 requires-python = ">=3.11"
